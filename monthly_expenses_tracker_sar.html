@@ -1,0 +1,271 @@
+
+<h2 class="sr-only">برنامج تتبع المصاريف الشهرية بالريال السعودي</h2>
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.app { padding: 1.5rem 0; max-width: 680px; }
+.header { margin-bottom: 1.5rem; }
+.header h1 { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+.header p { font-size: 14px; color: var(--color-text-secondary); margin-top: 4px; }
+.month-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem; }
+.month-nav button { background: none; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 6px 12px; cursor: pointer; color: var(--color-text-primary); font-size: 14px; }
+.month-nav button:hover { background: var(--color-background-secondary); }
+.month-label { font-size: 16px; font-weight: 500; color: var(--color-text-primary); flex: 1; text-align: center; }
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+.metric { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem; }
+.metric-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 6px; }
+.metric-value { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+.metric-value.danger { color: #A32D2D; }
+.metric-value.success { color: #3B6D11; }
+.add-form { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1.5rem; }
+.form-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 12px; }
+.form-row { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 8px; align-items: end; }
+.form-group label { display: block; font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.form-group input, .form-group select { width: 100%; padding: 8px 10px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-primary); font-size: 14px; }
+.add-btn { background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 8px 16px; cursor: pointer; color: var(--color-text-primary); font-size: 14px; white-space: nowrap; height: 36px; }
+.add-btn:hover { background: var(--color-background-secondary); }
+.sections { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+.list-section { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; }
+.section-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 12px; }
+.expense-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.expense-item:last-child { border-bottom: none; }
+.expense-info { flex: 1; }
+.expense-name { font-size: 14px; color: var(--color-text-primary); }
+.expense-meta { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+.expense-amount { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin: 0 12px; }
+.del-btn { background: none; border: none; cursor: pointer; color: var(--color-text-secondary); font-size: 16px; padding: 2px; line-height: 1; }
+.del-btn:hover { color: #A32D2D; }
+.cat-badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 99px; }
+.cat-food { background: #FAEEDA; color: #633806; }
+.cat-transport { background: #E6F1FB; color: #0C447C; }
+.cat-health { background: #EAF3DE; color: #27500A; }
+.cat-entertainment { background: #FBEAF0; color: #72243E; }
+.cat-education { background: #EEEDFE; color: #3C3489; }
+.cat-other { background: #F1EFE8; color: #444441; }
+.cat-housing { background: #E1F5EE; color: #085041; }
+.chart-section { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1.5rem; }
+.empty-state { text-align: center; padding: 2rem; color: var(--color-text-secondary); font-size: 14px; }
+.budget-section { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1.5rem; }
+.budget-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.budget-row label { font-size: 13px; color: var(--color-text-secondary); width: 90px; flex-shrink: 0; }
+.progress-bar-bg { height: 8px; border-radius: 99px; background: var(--color-background-secondary); overflow: hidden; margin-top: 8px; }
+.progress-bar { height: 100%; border-radius: 99px; transition: width 0.3s; }
+</style>
+
+<div class="app">
+  <div class="header">
+    <h1><i class="ti ti-report-money" aria-hidden="true"></i> مصاريفي الشهرية</h1>
+    <p>تتبع وحلل إنفاقك بسهولة</p>
+  </div>
+
+  <div class="month-nav">
+    <button onclick="changeMonth(-1)"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+    <span class="month-label" id="monthLabel"></span>
+    <button onclick="changeMonth(1)"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+  </div>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label"><i class="ti ti-calendar" aria-hidden="true"></i> إجمالي المصاريف</div>
+      <div class="metric-value danger" id="totalExp">0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label"><i class="ti ti-wallet" aria-hidden="true"></i> الميزانية المتبقية</div>
+      <div class="metric-value success" id="remaining">0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label"><i class="ti ti-list" aria-hidden="true"></i> عدد المعاملات</div>
+      <div class="metric-value" id="txCount">0</div>
+    </div>
+  </div>
+
+  <div class="budget-section">
+    <div class="section-title"><i class="ti ti-target" aria-hidden="true"></i> الميزانية الشهرية</div>
+    <div class="budget-row">
+      <label>الحد الشهري</label>
+      <input type="number" id="budgetInput" placeholder="مثال: 5000" min="0" oninput="updateBudget()" style="max-width: 180px;" />
+      <span style="font-size: 13px; color: var(--color-text-secondary);">ر.س</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar" id="budgetBar" style="width:0%; background:#E24B4A;"></div>
+    </div>
+    <div style="font-size: 12px; color: var(--color-text-secondary); margin-top: 6px;" id="budgetPct">لم يتم تحديد ميزانية</div>
+  </div>
+
+  <div class="add-form">
+    <div class="form-title"><i class="ti ti-plus" aria-hidden="true"></i> إضافة مصروف جديد</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>اسم المصروف</label>
+        <input type="text" id="expName" placeholder="مثال: فاتورة كهرباء" />
+      </div>
+      <div class="form-group">
+        <label>المبلغ (ر.س)</label>
+        <input type="number" id="expAmount" placeholder="0" min="0" />
+      </div>
+      <div class="form-group">
+        <label>الفئة</label>
+        <select id="expCat">
+          <option value="housing">سكن</option>
+          <option value="food">طعام</option>
+          <option value="transport">مواصلات</option>
+          <option value="health">صحة</option>
+          <option value="entertainment">ترفيه</option>
+          <option value="education">تعليم</option>
+          <option value="other">أخرى</option>
+        </select>
+      </div>
+      <button class="add-btn" onclick="addExpense()"><i class="ti ti-plus" aria-hidden="true"></i> إضافة</button>
+    </div>
+  </div>
+
+  <div class="sections">
+    <div class="list-section">
+      <div class="section-title"><i class="ti ti-receipt" aria-hidden="true"></i> المصاريف</div>
+      <div id="expenseList"><div class="empty-state">لا توجد مصاريف بعد</div></div>
+    </div>
+    <div class="list-section">
+      <div class="section-title"><i class="ti ti-chart-pie" aria-hidden="true"></i> توزيع الفئات</div>
+      <div id="catSummary"><div class="empty-state">لا توجد بيانات</div></div>
+    </div>
+  </div>
+
+  <div class="chart-section">
+    <div class="section-title"><i class="ti ti-chart-bar" aria-hidden="true"></i> المصاريف حسب الفئة</div>
+    <div style="position: relative; width: 100%; height: 200px;">
+      <canvas id="catChart" role="img" aria-label="مخطط المصاريف حسب الفئة">توزيع المصاريف على الفئات المختلفة</canvas>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const CAT_LABELS = { housing:'سكن', food:'طعام', transport:'مواصلات', health:'صحة', entertainment:'ترفيه', education:'تعليم', other:'أخرى' };
+const CAT_COLORS = { housing:'#1D9E75', food:'#EF9F27', transport:'#378ADD', health:'#63C059', entertainment:'#D4537E', education:'#7F77DD', other:'#888780' };
+
+let now = new Date();
+let curYear = now.getFullYear();
+let curMonth = now.getMonth();
+let expenses = JSON.parse(localStorage.getItem('expenses_sar_v1') || '[]');
+let budget = parseFloat(localStorage.getItem('budget_sar_v1') || '0');
+let chart = null;
+
+function save() {
+  try { localStorage.setItem('expenses_sar_v1', JSON.stringify(expenses)); localStorage.setItem('budget_sar_v1', String(budget)); } catch(e) {}
+}
+
+function monthKey() { return curYear + '-' + String(curMonth+1).padStart(2,'0'); }
+function currentExpenses() { return expenses.filter(e => e.month === monthKey()); }
+
+function changeMonth(d) {
+  curMonth += d;
+  if (curMonth < 0) { curMonth = 11; curYear--; }
+  if (curMonth > 11) { curMonth = 0; curYear++; }
+  render();
+}
+
+function addExpense() {
+  const name = document.getElementById('expName').value.trim();
+  const amount = parseFloat(document.getElementById('expAmount').value);
+  const cat = document.getElementById('expCat').value;
+  if (!name || isNaN(amount) || amount <= 0) { alert('يرجى إدخال اسم ومبلغ صحيح'); return; }
+  expenses.push({ id: Date.now(), name, amount, cat, month: monthKey() });
+  save();
+  document.getElementById('expName').value = '';
+  document.getElementById('expAmount').value = '';
+  render();
+}
+
+function deleteExpense(id) {
+  expenses = expenses.filter(e => e.id !== id);
+  save();
+  render();
+}
+
+function updateBudget() {
+  budget = parseFloat(document.getElementById('budgetInput').value) || 0;
+  save();
+  render();
+}
+
+function fmt(n) { return n.toLocaleString('ar-SA', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + ' ر.س'; }
+
+function render() {
+  document.getElementById('monthLabel').textContent = MONTHS_AR[curMonth] + ' ' + curYear;
+  if (budget > 0) document.getElementById('budgetInput').value = budget;
+
+  const exps = currentExpenses();
+  const total = exps.reduce((s, e) => s + e.amount, 0);
+  document.getElementById('totalExp').textContent = fmt(total);
+  document.getElementById('txCount').textContent = exps.length;
+
+  const rem = budget - total;
+  const remEl = document.getElementById('remaining');
+  remEl.textContent = budget > 0 ? fmt(rem) : '—';
+  remEl.className = 'metric-value ' + (rem < 0 ? 'danger' : 'success');
+
+  const bar = document.getElementById('budgetBar');
+  const pct = document.getElementById('budgetPct');
+  if (budget > 0) {
+    const p = Math.min(100, Math.round(total / budget * 100));
+    bar.style.width = p + '%';
+    bar.style.background = p > 90 ? '#E24B4A' : p > 70 ? '#EF9F27' : '#1D9E75';
+    pct.textContent = p + '% من الميزانية (' + fmt(total) + ' / ' + fmt(budget) + ')';
+  } else {
+    bar.style.width = '0%';
+    pct.textContent = 'لم يتم تحديد ميزانية';
+  }
+
+  const listEl = document.getElementById('expenseList');
+  if (exps.length === 0) { listEl.innerHTML = '<div class="empty-state">لا توجد مصاريف لهذا الشهر</div>'; }
+  else {
+    listEl.innerHTML = [...exps].reverse().map(e => `
+      <div class="expense-item">
+        <div class="expense-info">
+          <div class="expense-name">${e.name}</div>
+          <div class="expense-meta"><span class="cat-badge cat-${e.cat}">${CAT_LABELS[e.cat]}</span></div>
+        </div>
+        <div class="expense-amount">${fmt(e.amount)}</div>
+        <button class="del-btn" onclick="deleteExpense(${e.id})" aria-label="حذف"><i class="ti ti-trash" aria-hidden="true"></i></button>
+      </div>`).join('');
+  }
+
+  const byCat = {};
+  exps.forEach(e => { byCat[e.cat] = (byCat[e.cat] || 0) + e.amount; });
+  const catEl = document.getElementById('catSummary');
+  if (Object.keys(byCat).length === 0) { catEl.innerHTML = '<div class="empty-state">لا توجد بيانات</div>'; }
+  else {
+    catEl.innerHTML = Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([cat, amt]) => {
+      const p = total > 0 ? Math.round(amt / total * 100) : 0;
+      return `<div class="expense-item">
+        <div class="expense-info"><div class="expense-name">${CAT_LABELS[cat]}</div></div>
+        <div style="font-size:13px;color:var(--color-text-secondary);margin-right:8px;">${p}%</div>
+        <div class="expense-amount">${fmt(amt)}</div>
+      </div>`;
+    }).join('');
+  }
+
+  const labels = Object.keys(byCat).map(c => CAT_LABELS[c]);
+  const data = Object.values(byCat);
+  const colors = Object.keys(byCat).map(c => CAT_COLORS[c]);
+
+  if (chart) { chart.destroy(); }
+  if (data.length > 0) {
+    chart = new Chart(document.getElementById('catChart'), {
+      type: 'bar',
+      data: { labels, datasets: [{ data, backgroundColor: colors, borderRadius: 6, borderSkipped: false }] },
+      options: {
+        responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: 'rgba(128,128,128,0.1)' }, ticks: { callback: v => Math.round(v).toLocaleString('ar-SA') } },
+          y: { grid: { display: false } }
+        }
+      }
+    });
+  }
+}
+
+render();
+</script>
